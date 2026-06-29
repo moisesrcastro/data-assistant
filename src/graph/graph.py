@@ -13,11 +13,11 @@ from src.services.openRouter import OpenRouterService
 from src.services.postgresService import PostgresService
 
 from src.config import model_config
+from src.config import database_config
 
 openrouter = OpenRouterService(model_config)
 
-s = "postgresql+psycopg2://postgres:postgres123@127.0.0.1:5432/vnl"
-postgresServices = PostgresService(s)
+postgresServices = PostgresService(database_config.uri)
 
 
 class QueryState(TypedDict):

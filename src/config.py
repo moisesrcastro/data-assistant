@@ -74,6 +74,8 @@ model_config = ModelConfigSchema(
 )
 
 
+
+
 database_config = DatabaseConfigSchema(
 
     host=os.getenv("POSTGRES_HOST", "localhost"),
@@ -97,12 +99,12 @@ database_config = DatabaseConfigSchema(
 
     password=os.getenv(
         "POSTGRES_PASSWORD",
-        "postgres"
+        "postgres123"
     ),
 
     uri=os.getenv(
         "POSTGRES_URI",
-        "postgresql+asyncpg://postgres:postgres@localhost:5432/jobfinder"
+        "postgresql+psycopg2://postgres:postgres123@127.0.0.1:5432/vnl"
     )
 )
 
