@@ -6,11 +6,18 @@ from langchain_core.messages import AnyMessage, AIMessage
 
 from src.graph.nodes.conditionalNodes import routeAfterExecutor
 from src.graph.nodes.queryPlannerNode import createQueryPlannerNode
+from src.graph.nodes.queryConstructorNode import createQueryConstructorNode
+from src.graph.nodes.queryExecutorNode import createQueryExecutorNode
+from src.graph.nodes.analyticalResponseNode import createGenerateResponseNode
 from src.services.openRouter import OpenRouterService
+from src.services.postgresService import PostgresService
 
 from src.config import model_config
 
 openrouter = OpenRouterService(model_config)
+
+s = "postgresql+psycopg2://postgres:postgres123@127.0.0.1:5432/vnl"
+postgresServices = PostgresService(s)
 
 
 class QueryState(TypedDict):
@@ -30,37 +37,21 @@ class QueryState(TypedDict):
     followUpQuestions: list
     error: str
 
-async def mock_query_constructor(state):
-    print("➡️ queryConstructor")
-    return {
-        "query": "SELECT * FROM table"
-    }
 
-async def mock_query_executor(state):
-    print("➡️ queryExecutor")
-    return {
-        "needsCorrection": False
-    }
 
 async def mock_query_corrector(state):
     print("➡️ queryCorrector")
     return {}
 
-async def mock_generate_response(state):
-    print("➡️ generateResponse")
-    return {
-        "messages": [
-            AIMessage(content=str(state))
-        ]
-    }
+
 
 builder = StateGraph(QueryState)
 
 builder.add_node('queryPlanner', createQueryPlannerNode(openrouter))
-builder.add_node('queryConstructor',mock_query_constructor)
-builder.add_node('queryExecutor',mock_query_executor)
+builder.add_node('queryConstructor',createQueryConstructorNode(openrouter, postgresServices))
+builder.add_node('queryExecutor',createQueryExecutorNode(postgresServices))
 builder.add_node('queryCorrector',mock_query_corrector)
-builder.add_node('generateResponse',mock_generate_response)
+builder.add_node('generateResponse',createGenerateResponseNode(openrouter))
 
 builder.add_edge(START, 'queryPlanner')
 builder.add_edge('queryPlanner', 'queryConstructor')

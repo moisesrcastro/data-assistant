@@ -3,8 +3,6 @@ from src.graph.prompt.queryPlannerPrompt import (
     get_user_prompt,
     QueryAnalysis,
 )
-from langchain_core.messages import AnyMessage, AIMessage
-
 
 
 def createQueryPlannerNode(llmClient):
@@ -22,7 +20,6 @@ def createQueryPlannerNode(llmClient):
                 user_prompt=user_prompt,
                 schema=QueryAnalysis,
             )
-            print(result)
 
             if not result["success"]:
                 return {
@@ -31,9 +28,8 @@ def createQueryPlannerNode(llmClient):
                     "error": result["error"],
                 }
 
-            data: QueryAnalysis = result["data"]
-            
-
+            data: QueryAnalysis = result["data"]  
+                     
             if (
                 data.requires_decomposition
                 and data.sub_questions
@@ -56,13 +52,11 @@ def createQueryPlannerNode(llmClient):
                     "currentStep": 0,
                     "subQueries": [],
                     "subResults": [],
-                    "messages": [AIMessage(content=str(data))]
                 }
 
             return {
                 **state,
                 "isMultiStep": False,
-                "messages": [AIMessage(content=str(data))]
             }
 
         except Exception as error:
